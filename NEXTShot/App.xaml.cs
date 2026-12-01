@@ -21,6 +21,7 @@ public partial class App : Application
     private VideoControlPanelWindow? _videoPanel;
     private SingleInstanceService? _singleInstance;
     private RegionCapturePrimingHook? _regionPriming;
+    private DualMouseButtonHook? _dualMouseHook;
     private long _lastRegionCaptureTick;
     private long _lastWindowCaptureTick;
     private long _lastFullCaptureTick;
@@ -59,6 +60,7 @@ public partial class App : Application
         _hotkeys.VideoToggleRequested += () => Dispatcher.BeginInvoke(RequestVideoToggle);
         _hotkeys.RegisterFromSettings(_settings);
         ConfigureGlobalHotkeyHook();
+        ConfigureDualMouseHook();
         if (!_hotkeys.RegionHotkeyRegistered)
         {
             _tray?.ShowBalloonTip(SkrinshoterStrings.AppName,
@@ -76,6 +78,7 @@ public partial class App : Application
         CloseVideoPanel();
         _hotkeys.Dispose();
         _regionPriming?.Dispose();
+        _dualMouseHook?.Dispose();
         _mouseClicks.Dispose();
         _video.Dispose();
         _tray?.Dispose();
@@ -105,6 +108,7 @@ public partial class App : Application
     {
         _hotkeys.RegisterFromSettings(_settings);
         ConfigureGlobalHotkeyHook();
+        ConfigureDualMouseHook();
         _videoPanel?.ApplySettings(_settings);
         SyncVideoPanelState();
         _automaticUpdates?.OnSettingsChanged();
@@ -120,6 +124,15 @@ public partial class App : Application
             () => Dispatcher.BeginInvoke(RequestWindowCapture),
             () => Dispatcher.BeginInvoke(RequestFullCapture),
             () => Dispatcher.BeginInvoke(RequestVideoToggle));
+    }
+
+    private void ConfigureDualMouseHook()
+    {
+        _dualMouseHook ??= new DualMouseButtonHook();
+        _dualMouseHook.Configure(
+            _settings,
+            () => Dispatcher.BeginInvoke(RequestRegionCapture),
+            () => Dispatcher.BeginInvoke(RequestFullCapture));
     }
 
     private RegionCaptureWindow CreateRegionOverlay() => new(
@@ -324,8 +337,8 @@ public partial class App : Application
             using var bmp = ScreenCaptureService.CaptureRect(rect.Value, _settings.CaptureCursor);
             if (_settings.AlwaysShowEditor)
                 OpenInRegionEditor(bmp, rect.Value);
-            else
-                NotifyScreenshotSaved(ScreenCaptureService.SaveScreenshotDirect(bmp, _settings));
+            else if (ScreenCaptureService.SaveScreenshotDirect(bmp, _settings) is { } saved)
+                NotifyScreenshotSaved(saved);
         }
         catch (Exception ex)
         {
@@ -339,7 +352,8 @@ public partial class App : Application
         {
             var rect = ScreenCaptureService.GetVirtualScreenRect();
             using var bmp = ScreenCaptureService.CaptureRect(rect, _settings.CaptureCursor);
-            NotifyScreenshotSaved(ScreenCaptureService.SaveScreenshotDirect(bmp, _settings));
+            if (ScreenCaptureService.SaveScreenshotDirect(bmp, _settings) is { } saved)
+                NotifyScreenshotSaved(saved);
         }
         catch (Exception ex)
         {

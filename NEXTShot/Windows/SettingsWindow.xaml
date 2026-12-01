@@ -83,11 +83,67 @@
 
             <StackPanel x:Name="PageHotkeys" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource Set.PageTitle}" Text="Горячие клавиши"/>
-                <TextBlock Style="{StaticResource Set.SectionHeader}" Text="Горячие клавиши"/>
-                <TextBlock Margin="0,6" Foreground="{StaticResource Set.Shell.SubtextBrush}" Text="Print Screen — скриншот области экрана"/>
-                <TextBlock Margin="0,6" Foreground="{StaticResource Set.Shell.SubtextBrush}" Text="Alt + Print Screen — скриншот активного окна"/>
-                <TextBlock Margin="0,6" Foreground="{StaticResource Set.Shell.SubtextBrush}" Text="Shift + Print Screen — скриншот всего экрана"/>
-                <TextBlock Margin="0,6" Foreground="{StaticResource Set.Shell.SubtextBrush}" Text="Ctrl + Shift + Print Screen — запись/стоп видео"/>
+                <TextBlock Margin="0,0,0,12" Foreground="{StaticResource Set.Shell.SubtextBrush}"
+                           Text="Щёлкните в поле и нажмите нужное сочетание клавиш. «Сброс» — значения по умолчанию."/>
+                <TextBlock Style="{StaticResource Set.SectionHeader}" Text="Клавиатура"/>
+                <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Скриншот области экрана" VerticalAlignment="Center"/>
+                    <TextBox x:Name="TxtHotkeyRegion" Grid.Column="1" MinHeight="28" VerticalContentAlignment="Center"
+                             IsReadOnly="True" GotFocus="HotkeyField_GotFocus" LostFocus="HotkeyField_LostFocus" PreviewKeyDown="HotkeyField_PreviewKeyDown"/>
+                    <Button Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Set.SecondaryButton}" Content="Сброс"
+                            Tag="region" Click="ResetHotkey_OnClick"/>
+                </Grid>
+                <Grid Margin="0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Скриншот активного окна" VerticalAlignment="Center"/>
+                    <TextBox x:Name="TxtHotkeyWindow" Grid.Column="1" MinHeight="28" VerticalContentAlignment="Center"
+                             IsReadOnly="True" GotFocus="HotkeyField_GotFocus" LostFocus="HotkeyField_LostFocus" PreviewKeyDown="HotkeyField_PreviewKeyDown"/>
+                    <Button Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Set.SecondaryButton}" Content="Сброс"
+                            Tag="window" Click="ResetHotkey_OnClick"/>
+                </Grid>
+                <Grid Margin="0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Скриншот всего экрана" VerticalAlignment="Center"/>
+                    <TextBox x:Name="TxtHotkeyFull" Grid.Column="1" MinHeight="28" VerticalContentAlignment="Center"
+                             IsReadOnly="True" GotFocus="HotkeyField_GotFocus" LostFocus="HotkeyField_LostFocus" PreviewKeyDown="HotkeyField_PreviewKeyDown"/>
+                    <Button Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Set.SecondaryButton}" Content="Сброс"
+                            Tag="full" Click="ResetHotkey_OnClick"/>
+                </Grid>
+                <Grid Margin="0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Запись / стоп видео" VerticalAlignment="Center"/>
+                    <TextBox x:Name="TxtHotkeyVideo" Grid.Column="1" MinHeight="28" VerticalContentAlignment="Center"
+                             IsReadOnly="True" GotFocus="HotkeyField_GotFocus" LostFocus="HotkeyField_LostFocus" PreviewKeyDown="HotkeyField_PreviewKeyDown"/>
+                    <Button Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Set.SecondaryButton}" Content="Сброс"
+                            Tag="video" Click="ResetHotkey_OnClick"/>
+                </Grid>
+                <TextBlock Style="{StaticResource Set.SectionHeader}" Text="Мышь"/>
+                <CheckBox x:Name="ChkDualMouseButtons" Content="Срабатывать на одновременное нажатие ЛКМ и ПКМ" Margin="0,6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6">
+                    <TextBlock Text="Действие при ЛКМ + ПКМ" VerticalAlignment="Center" Width="240"/>
+                    <ComboBox x:Name="CmbDualMouseAction" Width="260" VerticalAlignment="Center">
+                        <ComboBoxItem Content="Скриншот области экрана" Tag="0"/>
+                        <ComboBoxItem Content="Скриншот всего экрана" Tag="1"/>
+                    </ComboBox>
+                </StackPanel>
+                <CheckBox x:Name="ChkBlockDualMouseFullscreen" Content="Не срабатывать в полноэкранных приложениях (игры и т.п.)" Margin="0,6"/>
             </StackPanel>
 
             <StackPanel x:Name="PageScreenshots" Visibility="Collapsed">
@@ -107,8 +163,10 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="TxtShotPath" Grid.Column="0" MinHeight="28" VerticalContentAlignment="Center"/>
-                    <Button Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource Set.SecondaryButton}" Content="Обзор" Click="BrowseShotPath_OnClick"/>
+                    <Button x:Name="BtnBrowseShotPath" Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource Set.SecondaryButton}" Content="Обзор" Click="BrowseShotPath_OnClick"/>
                 </Grid>
+                <CheckBox x:Name="ChkPromptScreenshotSavePath" Content="Запрашивать путь сохранения файла" Margin="0,8,0,0"
+                          Checked="PromptScreenshotSavePath_OnChanged" Unchecked="PromptScreenshotSavePath_OnChanged"/>
                 <CheckBox x:Name="ChkPlaySound" Content="Проигрывать звук" Margin="0,12,0,0"/>
                 <CheckBox x:Name="ChkAlwaysEditor" Content="Открывать редактор после снимка активного окна" Margin="0,6"/>
                 <TextBlock Style="{StaticResource Set.SectionHeader}" Text="Вложенные снимки области" Margin="0,12,0,0"/>

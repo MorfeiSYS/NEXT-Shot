@@ -11,8 +11,16 @@ public static class NativeMethods
     public const int WhKeyboardLl = 13;
     public const int WhMouseLl = 14;
     public const int WmLButtonDown = 0x0201;
+    public const int WmLButtonUp = 0x0202;
     public const int WmRButtonDown = 0x0204;
+    public const int WmRButtonUp = 0x0205;
     public const int WmMButtonDown = 0x0207;
+    public const int GwlStyle = -16;
+    public const int WsCaption = 0x00C00000;
+    public const int VkLButton = 0x01;
+    public const int VkRButton = 0x02;
+    public const int SmCxScreen = 0;
+    public const int SmCyScreen = 1;
     public const int GwlExstyle = -20;
     public const int WsExTransparent = 0x00000020;
     public const int WsExLayered = 0x00080000;

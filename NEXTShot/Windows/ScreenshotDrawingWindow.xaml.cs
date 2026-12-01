@@ -41,9 +41,11 @@ public partial class ScreenshotDrawingWindow : Window
 
     private void Save_OnClick(object sender, RoutedEventArgs e)
     {
+        if (!ScreenshotSavePrompt.TryResolveScreenshotSavePath(_settings, out var path) || path is null)
+            return;
         using var merged = Merge();
-        ScreenCaptureService.SaveBitmap(merged, _path, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
-        MessageBox.Show($"Сохранено:\n{_path}", NEXTShot.Resources.SkrinshoterStrings.AppName);
+        ScreenCaptureService.SaveBitmap(merged, path, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
+        MessageBox.Show($"Сохранено:\n{path}", NEXTShot.Resources.SkrinshoterStrings.AppName);
     }
 
     private void Copy_OnClick(object sender, RoutedEventArgs e)
