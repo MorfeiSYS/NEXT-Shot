@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace NEXTShot.Native;
 
@@ -88,6 +90,24 @@ public static class NativeMethods
 
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetParent(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+    public static IntPtr GetAppModuleHandle()
+    {
+        var name = Process.GetCurrentProcess().MainModule?.ModuleName;
+        if (!string.IsNullOrEmpty(name))
+        {
+            var h = GetModuleHandle(name);
+            if (h != IntPtr.Zero) return h;
+        }
+
+        return GetModuleHandle(null);
+    }
 
     [DllImport("user32.dll")]
     public static extern bool GetWindowRect(IntPtr hWnd, out Rect lpRect);
