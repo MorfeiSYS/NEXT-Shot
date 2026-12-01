@@ -22,8 +22,10 @@ public partial class ScreenshotActionWindow : Window
 
     private void Save_OnClick(object sender, RoutedEventArgs e)
     {
-        ScreenCaptureService.SaveBitmap(_bitmap, _path, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
-        MessageBox.Show($"Файл успешно сохранен на диск.\n{_path}", NEXTShot.Resources.SkrinshoterStrings.AppName);
+        if (!ScreenshotSavePrompt.TryResolveScreenshotSavePath(_settings, out var path) || path is null)
+            return;
+        ScreenCaptureService.SaveBitmap(_bitmap, path, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
+        MessageBox.Show($"Файл успешно сохранен на диск.\n{path}", NEXTShot.Resources.SkrinshoterStrings.AppName);
         Close();
     }
 

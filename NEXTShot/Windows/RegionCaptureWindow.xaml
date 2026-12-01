@@ -116,8 +116,8 @@
 
         <Canvas x:Name="CrosshairCanvas" Visibility="Collapsed" IsHitTestVisible="False"/>
 
-        <Border x:Name="RightToolbar" Style="{StaticResource Skr.CaptureToolbar}" Visibility="Collapsed" Width="48">
-            <StackPanel>
+        <Border x:Name="RightToolbar" Style="{StaticResource Skr.CaptureToolbar}" Visibility="Collapsed" MinWidth="56">
+            <StackPanel HorizontalAlignment="Center">
                 <Button Style="{StaticResource Skr.CaptureToolImageButton}" ToolTip="Облако" Click="Cloud_OnClick" Content="/Resources/Toolbar/cloud.png"/>
                 <Button Style="{StaticResource Skr.CaptureToolImageButton}" ToolTip="Буфер" Click="Copy_OnClick" Content="/Resources/Toolbar/copy.png"/>
                 <Button Style="{StaticResource Skr.CaptureToolImageButton}" ToolTip="Печать" Click="Print_OnClick" Content="/Resources/Toolbar/print.png"/>

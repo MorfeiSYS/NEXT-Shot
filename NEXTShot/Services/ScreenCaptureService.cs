@@ -94,15 +94,27 @@ public static class ScreenCaptureService
         else bitmap.Save(path, ImageFormat.Png);
     }
 
-    public static string BuildScreenshotPath(AppSettings settings)
+    public static string BuildDefaultScreenshotFileName(AppSettings settings) =>
+        $"Скриншот {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{(settings.ScreenshotFileType == 1 ? "jpg" : "png")}";
+
+    public static string ResolveScreenshotDirectory(AppSettings settings)
     {
-        var ext = settings.ScreenshotFileType == 1 ? "jpg" : "png";
-        return Path.Combine(settings.ScreenshotsPath, $"Скриншот {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{ext}");
+        if (settings.PromptScreenshotSavePath
+            && !string.IsNullOrWhiteSpace(settings.LastScreenshotSaveDirectory)
+            && Directory.Exists(settings.LastScreenshotSaveDirectory))
+            return settings.LastScreenshotSaveDirectory;
+        if (!string.IsNullOrWhiteSpace(settings.ScreenshotsPath))
+            return settings.ScreenshotsPath;
+        return Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
     }
 
-    public static string SaveScreenshotDirect(Bitmap bitmap, AppSettings settings)
+    public static string BuildScreenshotPath(AppSettings settings) =>
+        Path.Combine(ResolveScreenshotDirectory(settings), BuildDefaultScreenshotFileName(settings));
+
+    public static string? SaveScreenshotDirect(Bitmap bitmap, AppSettings settings)
     {
-        var path = BuildScreenshotPath(settings);
+        if (!Helpers.ScreenshotSavePrompt.TryResolveScreenshotSavePath(settings, out var path) || path is null)
+            return null;
         SaveBitmap(bitmap, path, settings.JpegQuality, settings.ScreenshotFileType == 1);
         if (settings.PlaySound)
         {

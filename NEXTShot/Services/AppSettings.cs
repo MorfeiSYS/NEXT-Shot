@@ -18,6 +18,8 @@ public sealed class AppSettings
     public bool AlwaysShowEditor { get; set; } = false;
     public bool HighlightMouseClicks { get; set; } = true;
     public string ScreenshotsPath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
+    public bool PromptScreenshotSavePath { get; set; } = false;
+    public string LastScreenshotSaveDirectory { get; set; } = "";
     public string VideoSavePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
     public int JpegQuality { get; set; } = 90;
     public int ScreenshotFileType { get; set; } = 1;
@@ -32,6 +34,12 @@ public sealed class AppSettings
     public string HotkeyActiveWindowScreenshot { get; set; } = "18,44";
     public string HotkeyFullScreenshot { get; set; } = "16,44";
     public string HotkeyVideoRecording { get; set; } = "17,16,44";
+
+    /// <summary>ЛКМ+ПКМ одновременно как триггер снимка.</summary>
+    public bool DualMouseButtonsEnabled { get; set; } = true;
+    /// <summary>0 — область, 1 — весь экран.</summary>
+    public int DualMouseCaptureAction { get; set; } = 0;
+    public bool BlockDualMouseInFullscreen { get; set; } = true;
 
     [JsonIgnore]
     public static string SettingsDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NEXTShot");

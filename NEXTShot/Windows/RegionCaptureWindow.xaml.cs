@@ -316,8 +316,7 @@ public partial class RegionCaptureWindow : Window
         if (_settings is not null)
         {
             if (_settings.PlaySound) { try { SystemSounds.Asterisk.Play(); } catch { } }
-            var ext = _settings.ScreenshotFileType == 1 ? "jpg" : "png";
-            _savePath = Path.Combine(_settings.ScreenshotsPath, $"Скриншот {DateTime.Now:yyyy-MM-dd HH-mm-ss}.{ext}");
+            _savePath = ScreenCaptureService.BuildScreenshotPath(_settings);
         }
 
         var source = ScreenCaptureService.ToBitmapSource(_capturedBitmap);
@@ -490,7 +489,7 @@ public partial class RegionCaptureWindow : Window
 
         RightToolbar.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
         var rightW = Math.Max(RightToolbar.DesiredSize.Width, RightToolbar.ActualWidth);
-        if (rightW < 1) rightW = 48;
+        if (rightW < 1) rightW = 56;
         var rightH = Math.Max(RightToolbar.DesiredSize.Height, RightToolbar.ActualHeight);
         if (rightH < 1) rightH = 200;
 
@@ -823,9 +822,11 @@ public partial class RegionCaptureWindow : Window
     private void Save_OnClick(object sender, RoutedEventArgs e)
     {
         if (_settings is null || _capturedBitmap is null) return;
+        if (!Helpers.ScreenshotSavePrompt.TryResolveScreenshotSavePath(_settings, out var path) || path is null)
+            return;
         using var merged = GetMergedBitmap();
-        ScreenCaptureService.SaveBitmap(merged, _savePath, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
-        MessageBox.Show($"Файл сохранен:\n{_savePath}", SkrinshoterStrings.AppName);
+        ScreenCaptureService.SaveBitmap(merged, path, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
+        MessageBox.Show($"Файл сохранен:\n{path}", SkrinshoterStrings.AppName);
         DialogResult = true;
         Close();
     }

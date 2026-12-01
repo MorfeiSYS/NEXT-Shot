@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Win32;
+using NEXTShot.Helpers;
 using NEXTShot.Resources;
 using NEXTShot.Services;
 
@@ -38,9 +40,105 @@ public partial class SettingsWindow : Window
         TxtShotPath.Text = _settings.ScreenshotsPath;
         TxtVideoPath.Text = _settings.VideoSavePath;
         TxtHeaderAppName.Text = SkrinshoterStrings.AppName;
+        ChkPromptScreenshotSavePath.IsChecked = _settings.PromptScreenshotSavePath;
+        ApplyScreenshotPathControlsEnabled();
+        LoadHotkeyFields();
+        ChkDualMouseButtons.IsChecked = _settings.DualMouseButtonsEnabled;
+        SelectDualMouseAction(_settings.DualMouseCaptureAction);
+        ChkBlockDualMouseFullscreen.IsChecked = _settings.BlockDualMouseInFullscreen;
 
         NavList.SelectedIndex = 0;
         ShowPage("general");
+    }
+
+    private void ApplyScreenshotPathControlsEnabled()
+    {
+        var enabled = ChkPromptScreenshotSavePath.IsChecked != true;
+        TxtShotPath.IsEnabled = enabled;
+        BtnBrowseShotPath.IsEnabled = enabled;
+    }
+
+    private void PromptScreenshotSavePath_OnChanged(object sender, RoutedEventArgs e) => ApplyScreenshotPathControlsEnabled();
+
+    private void LoadHotkeyFields()
+    {
+        SetHotkeyField(TxtHotkeyRegion, _settings.HotkeyRegionScreenshot);
+        SetHotkeyField(TxtHotkeyWindow, _settings.HotkeyActiveWindowScreenshot);
+        SetHotkeyField(TxtHotkeyFull, _settings.HotkeyFullScreenshot);
+        SetHotkeyField(TxtHotkeyVideo, _settings.HotkeyVideoRecording);
+    }
+
+    private static void SetHotkeyField(TextBox box, string spec)
+    {
+        box.Tag = spec;
+        box.Text = HotkeySpecHelper.FormatDisplay(spec);
+    }
+
+    private static string? GetHotkeySpec(TextBox box) => box.Tag as string;
+
+    private void HotkeyField_GotFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox box)
+            box.Text = "Нажмите сочетание клавиш…";
+    }
+
+    private void HotkeyField_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox box && box.Tag is string spec)
+            box.Text = HotkeySpecHelper.FormatDisplay(spec);
+    }
+
+    private void HotkeyField_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox box) return;
+        if (!HotkeySpecHelper.TryBuildFromKeyEvent(e, out var spec)) return;
+        SetHotkeyField(box, spec);
+        Keyboard.ClearFocus();
+    }
+
+    private void ResetHotkey_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn || btn.Tag is not string id) return;
+        var spec = id switch
+        {
+            "region" => HotkeySpecHelper.DefaultRegion,
+            "window" => HotkeySpecHelper.DefaultActiveWindow,
+            "full" => HotkeySpecHelper.DefaultFullScreen,
+            "video" => HotkeySpecHelper.DefaultVideo,
+            _ => null
+        };
+        if (spec is null) return;
+        var box = id switch
+        {
+            "region" => TxtHotkeyRegion,
+            "window" => TxtHotkeyWindow,
+            "full" => TxtHotkeyFull,
+            "video" => TxtHotkeyVideo,
+            _ => null
+        };
+        if (box is not null) SetHotkeyField(box, spec);
+    }
+
+    private void SelectDualMouseAction(int action)
+    {
+        var target = Math.Clamp(action, 0, 1);
+        for (var i = 0; i < CmbDualMouseAction.Items.Count; i++)
+        {
+            if (CmbDualMouseAction.Items[i] is ComboBoxItem item && item.Tag is string tag && int.TryParse(tag, out var v) && v == target)
+            {
+                CmbDualMouseAction.SelectedIndex = i;
+                return;
+            }
+        }
+
+        CmbDualMouseAction.SelectedIndex = 0;
+    }
+
+    private int ReadDualMouseAction()
+    {
+        if (CmbDualMouseAction.SelectedItem is ComboBoxItem item && item.Tag is string tag && int.TryParse(tag, out var v))
+            return Math.Clamp(v, 0, 1);
+        return 0;
     }
 
     private static string GetVersionText()
@@ -174,7 +272,15 @@ public partial class SettingsWindow : Window
         _settings.MaxNestedRegionCaptures = Math.Clamp(CmbMaxNestedCaptures.SelectedIndex + 1, 1, 7);
         _settings.VideoQuality = Math.Clamp(CmbVideoQuality.SelectedIndex, 0, 2);
         _settings.ScreenshotsPath = TxtShotPath.Text.Trim();
+        _settings.PromptScreenshotSavePath = ChkPromptScreenshotSavePath.IsChecked == true;
         _settings.VideoSavePath = TxtVideoPath.Text.Trim();
+        if (GetHotkeySpec(TxtHotkeyRegion) is { } hkRegion) _settings.HotkeyRegionScreenshot = hkRegion;
+        if (GetHotkeySpec(TxtHotkeyWindow) is { } hkWindow) _settings.HotkeyActiveWindowScreenshot = hkWindow;
+        if (GetHotkeySpec(TxtHotkeyFull) is { } hkFull) _settings.HotkeyFullScreenshot = hkFull;
+        if (GetHotkeySpec(TxtHotkeyVideo) is { } hkVideo) _settings.HotkeyVideoRecording = hkVideo;
+        _settings.DualMouseButtonsEnabled = ChkDualMouseButtons.IsChecked == true;
+        _settings.DualMouseCaptureAction = ReadDualMouseAction();
+        _settings.BlockDualMouseInFullscreen = ChkBlockDualMouseFullscreen.IsChecked == true;
         _settings.Save();
         AutostartService.Apply(_settings.AutostartOn);
         _onSaved?.Invoke();
