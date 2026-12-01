@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using NEXTShot.Native;
 
 namespace NEXTShot.Services;
@@ -5,7 +7,7 @@ namespace NEXTShot.Services;
 /// <summary>Одновременное нажатие ЛКМ и ПКМ.</summary>
 public sealed class DualMouseButtonHook : IDisposable
 {
-    private const int ChordWindowMs = 300;
+    private const int ChordWindowMs = 500;
 
     private IntPtr _hook;
     private NativeMethods.LowLevelMouseProc? _proc;
@@ -42,23 +44,41 @@ public sealed class DualMouseButtonHook : IDisposable
 
     private void EnsureInstalled()
     {
+        _proc ??= HookProc;
         if (_hook != IntPtr.Zero) return;
-        _proc = HookProc;
-        _hook = NativeMethods.SetWindowsHookEx(NativeMethods.WhMouseLl, _proc, NativeMethods.GetModuleHandle(null), 0);
+
+        _hook = InstallMouseHook(_proc);
+    }
+
+    private static IntPtr InstallMouseHook(NativeMethods.LowLevelMouseProc proc)
+    {
+        var hMod = NativeMethods.GetAppModuleHandle();
+        var hook = NativeMethods.SetWindowsHookEx(NativeMethods.WhMouseLl, proc, hMod, 0);
+        if (hook != IntPtr.Zero) return hook;
+
+        hook = NativeMethods.SetWindowsHookEx(NativeMethods.WhMouseLl, proc, NativeMethods.GetModuleHandle(null), 0);
+        if (hook != IntPtr.Zero) return hook;
+
+        Debug.WriteLine($"DualMouseButtonHook: SetWindowsHookEx failed, last error {Marshal.GetLastWin32Error()}");
+        return IntPtr.Zero;
     }
 
     private IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
     {
         if (nCode >= 0 && _enabled)
         {
-            var msg = wParam.ToInt32();
-            switch (msg)
+            var now = Environment.TickCount64;
+            switch (wParam.ToInt32())
             {
                 case NativeMethods.WmLButtonDown:
-                    OnButtonDown(left: true);
+                    _leftHeld = true;
+                    _leftDownTick = now;
+                    TryChord();
                     break;
                 case NativeMethods.WmRButtonDown:
-                    OnButtonDown(left: false);
+                    _rightHeld = true;
+                    _rightDownTick = now;
+                    TryChord();
                     break;
                 case NativeMethods.WmLButtonUp:
                     _leftHeld = false;
@@ -72,24 +92,23 @@ public sealed class DualMouseButtonHook : IDisposable
         return NativeMethods.CallNextHookEx(_hook, nCode, wParam, lParam);
     }
 
-    private void OnButtonDown(bool left)
+    private void TryChord()
     {
+        var left = _leftHeld || ButtonDown(NativeMethods.VkLButton);
+        var right = _rightHeld || ButtonDown(NativeMethods.VkRButton);
+        if (!left || !right) return;
+
         var now = Environment.TickCount64;
-        if (left)
-        {
-            _leftHeld = true;
-            _leftDownTick = now;
-            if (_rightHeld && now - _rightDownTick <= ChordWindowMs)
-                TryFire();
-        }
-        else
-        {
-            _rightHeld = true;
-            _rightDownTick = now;
-            if (_leftHeld && now - _leftDownTick <= ChordWindowMs)
-                TryFire();
-        }
+        if (_leftDownTick <= 0) _leftDownTick = now;
+        if (_rightDownTick <= 0) _rightDownTick = now;
+
+        if (Math.Abs(_leftDownTick - _rightDownTick) > ChordWindowMs)
+            return;
+
+        TryFire();
     }
+
+    private static bool ButtonDown(int vk) => (NativeMethods.GetAsyncKeyState(vk) & 0x8000) != 0;
 
     private void TryFire()
     {
