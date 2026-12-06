@@ -21,12 +21,12 @@ public sealed class AutomaticUpdateService : IDisposable
     public void Start()
     {
         _timer.Start();
-        _ = RunDueCheckAsync(manual: false, delay: TimeSpan.FromSeconds(12));
+        _ = RunDueCheckAsync(manual: false, delay: TimeSpan.FromSeconds(12), startup: true);
     }
 
     public void OnSettingsChanged() => _ = RunDueCheckAsync(manual: false);
 
-    public async Task RunDueCheckAsync(bool manual, TimeSpan? delay = null)
+    public async Task RunDueCheckAsync(bool manual, TimeSpan? delay = null, bool startup = false)
     {
         if (delay is { } d && d > TimeSpan.Zero)
             await Task.Delay(d).ConfigureAwait(false);
@@ -34,7 +34,11 @@ public sealed class AutomaticUpdateService : IDisposable
         var settings = _settings();
         if (!manual && settings.UpdateCheckKind == UpdateCheckIntervalKind.None)
             return;
-        if (!manual && !settings.IsAutomaticUpdateCheckDueUtc(DateTime.UtcNow))
+        // "При запуске": только первый проверочный вызов после старта
+        var onStartup = settings.UpdateCheckKind == UpdateCheckIntervalKind.OnStartup;
+        if (!manual && onStartup && !startup)
+            return;
+        if (!manual && !onStartup && !settings.IsAutomaticUpdateCheckDueUtc(DateTime.UtcNow))
             return;
 
         if (Interlocked.CompareExchange(ref _checkInFlight, 1, 0) != 0)

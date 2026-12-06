@@ -2,6 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:conv="clr-namespace:NEXTShot.Converters"
                     xmlns:ctl="clr-namespace:NEXTShot.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Themes/FlyoutTheme.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
     <conv:PackUriToImageConverter x:Key="Skr.PackUriConverter"/>
     <conv:CaptureToolbarIconConverter x:Key="Skr.CaptureToolbarIconConverter"/>
     <Color x:Key="Skr.AccentColor">#FF2EA3FF</Color>
@@ -208,43 +211,57 @@
     <SolidColorBrush x:Key="Skr.CaptureTextBrush" Color="#FF2B2B2B"/>
 
     <Style x:Key="Skr.CapturePickerMenu" TargetType="ContextMenu">
-        <Setter Property="Background" Value="White"/>
-        <Setter Property="Foreground" Value="{StaticResource Skr.CaptureTextBrush}"/>
-        <Setter Property="BorderBrush" Value="#FFE0E0E0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource FlyoutText}"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FontFamily" Value="{StaticResource Skr.Font}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Padding" Value="6"/>
+        <Setter Property="HasDropShadow" Value="False"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="MinWidth" Value="160"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Margin="14" Padding="6" CornerRadius="14" BorderThickness="1"
+                            BorderBrush="{StaticResource FlyoutBorder}" Background="{StaticResource FlyoutCardBg}"
+                            Effect="{StaticResource FlyoutShadow}">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="Skr.CapturePickerMenuItem" TargetType="MenuItem">
-        <Setter Property="Foreground" Value="{StaticResource Skr.CaptureTextBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource FlyoutText}"/>
         <Setter Property="FontFamily" Value="{StaticResource Skr.Font}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="Bd" Background="Transparent" Margin="2" Padding="12,8"
-                            CornerRadius="6" SnapsToDevicePixels="True">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                            Padding="14,9" CornerRadius="8" SnapsToDevicePixels="True">
                         <Grid>
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
                                               HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="CheckMark" Text="✓" FontWeight="Bold" FontSize="14"
+                            <TextBlock x:Name="CheckMark" Text="✓" FontSize="13"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"
-                                       Foreground="{StaticResource Skr.AccentBrush}" Visibility="Collapsed"/>
+                                       Foreground="{StaticResource FlyoutAccent}" Visibility="Collapsed"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FFE8F4FC"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource FlyoutHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource FlyoutPressed}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FFD6EBF9"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Skr.AccentBrush}"/>
-                            <Setter TargetName="Bd" Property="BorderThickness" Value="1"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FlyoutAccent}"/>
                             <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

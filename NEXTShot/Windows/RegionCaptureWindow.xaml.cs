@@ -315,7 +315,7 @@ public partial class RegionCaptureWindow : Window
 
         if (_settings is not null)
         {
-            if (_settings.PlaySound) { try { SystemSounds.Asterisk.Play(); } catch { } }
+            if (_settings.PlaySound) { try { Task.Run(() => SystemSounds.Asterisk.Play()); } catch { } }
             _savePath = ScreenCaptureService.BuildScreenshotPath(_settings);
         }
 
@@ -831,12 +831,12 @@ public partial class RegionCaptureWindow : Window
         Close();
     }
 
-    private void Copy_OnClick(object sender, RoutedEventArgs e)
+    private async void Copy_OnClick(object sender, RoutedEventArgs e)
     {
         if (_capturedBitmap is null) return;
         using var merged = GetMergedBitmap();
         var source = ScreenCaptureService.ToBitmapSource(merged);
-        if (!ClipboardHelper.TrySetImage(source))
+        if (!await ClipboardHelper.TrySetImageAsync(source))
         {
             MessageBox.Show(ClipboardHelper.ClipboardBusyMessage, SkrinshoterStrings.AppName);
             return;
@@ -846,12 +846,12 @@ public partial class RegionCaptureWindow : Window
         Close();
     }
 
-    private void Cloud_OnClick(object sender, RoutedEventArgs e)
+    private async void Cloud_OnClick(object sender, RoutedEventArgs e)
     {
         if (_settings is null || _capturedBitmap is null) return;
         using var merged = GetMergedBitmap();
         ScreenCaptureService.SaveBitmap(merged, _savePath, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
-        if (!ClipboardHelper.TrySetText(_savePath))
+        if (!await ClipboardHelper.TrySetTextAsync(_savePath))
         {
             MessageBox.Show(ClipboardHelper.ClipboardBusyMessage, SkrinshoterStrings.AppName);
             return;

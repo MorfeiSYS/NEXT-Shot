@@ -10,8 +10,10 @@ public sealed class AppSettings
     public bool CaptureCursor { get; set; } = true;
     public bool PlaySound { get; set; } = true;
     public bool SilentMode { get; set; } = true;
-    /// <summary>0 — не проверять, 1 — раз в неделю, 2 — раз в месяц.</summary>
-    public int UpdateCheckInterval { get; set; } = (int)UpdateCheckIntervalKind.Weekly;
+    /// <summary>Журнал замеров времени (diagnostics.log) для поиска фризов.</summary>
+    public bool DiagnosticLog { get; set; } = false;
+    /// <summary>0 — не проверять, 1 — раз в неделю, 2 — раз в месяц, 3 — при запуске.</summary>
+    public int UpdateCheckInterval { get; set; } = (int)UpdateCheckIntervalKind.OnStartup;
 
     public DateTime? LastUpdateCheckUtc { get; set; }
 
@@ -94,7 +96,7 @@ public sealed class AppSettings
                 : (int)UpdateCheckIntervalKind.None;
         }
         else
-            d.UpdateCheckInterval = (int)UpdateCheckIntervalKind.Weekly;
+            d.UpdateCheckInterval = (int)UpdateCheckIntervalKind.OnStartup;
     }
 
     public UpdateCheckIntervalKind UpdateCheckKind =>
@@ -103,7 +105,7 @@ public sealed class AppSettings
     public bool IsAutomaticUpdateCheckDueUtc(DateTime utcNow)
     {
         var kind = UpdateCheckKind;
-        if (kind == UpdateCheckIntervalKind.None) return false;
+        if (kind is UpdateCheckIntervalKind.None or UpdateCheckIntervalKind.OnStartup) return false;
         if (LastUpdateCheckUtc is null) return true;
         return utcNow - LastUpdateCheckUtc.Value >= kind.ToPeriod();
     }

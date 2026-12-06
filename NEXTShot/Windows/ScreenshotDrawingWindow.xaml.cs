@@ -48,10 +48,10 @@ public partial class ScreenshotDrawingWindow : Window
         MessageBox.Show($"Сохранено:\n{path}", NEXTShot.Resources.SkrinshoterStrings.AppName);
     }
 
-    private void Copy_OnClick(object sender, RoutedEventArgs e)
+    private async void Copy_OnClick(object sender, RoutedEventArgs e)
     {
         using var merged = Merge();
-        if (!ClipboardHelper.TrySetImage(ScreenCaptureService.ToBitmapSource(merged)))
+        if (!await ClipboardHelper.TrySetImageAsync(ScreenCaptureService.ToBitmapSource(merged)))
             MessageBox.Show(ClipboardHelper.ClipboardBusyMessage, NEXTShot.Resources.SkrinshoterStrings.AppName);
     }
 

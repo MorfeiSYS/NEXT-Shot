@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,12 +21,12 @@ public partial class SettingsWindow : Window
         _settings = settings;
         _onSaved = onSaved;
         InitializeComponent();
-        Background = (System.Windows.Media.Brush)FindResource("Set.Shell.BgBrush");
-        Foreground = (System.Windows.Media.Brush)FindResource("Set.Shell.TextBrush");
+        Foreground = (System.Windows.Media.Brush)FindResource("FlyoutText");
         Title = $"{SkrinshoterStrings.AppName} {GetVersionText()}";
 
         ChkAutostart.IsChecked = _settings.AutostartOn;
         ChkSilent.IsChecked = _settings.SilentMode;
+        ChkDiagLog.IsChecked = _settings.DiagnosticLog;
         SelectUpdateCheckInterval(_settings.UpdateCheckInterval);
         ChkPlaySound.IsChecked = _settings.PlaySound;
         ChkAlwaysEditor.IsChecked = _settings.AlwaysShowEditor;
@@ -156,7 +157,7 @@ public partial class SettingsWindow : Window
 
     private void SelectUpdateCheckInterval(int interval)
     {
-        var target = Math.Clamp(interval, 0, 2);
+        var target = (int)UpdateCheckIntervalExtensions.ClampInterval(interval);
         for (var i = 0; i < CmbUpdateCheck.Items.Count; i++)
         {
             if (CmbUpdateCheck.Items[i] is not ComboBoxItem item) continue;
@@ -173,8 +174,16 @@ public partial class SettingsWindow : Window
     private int ReadUpdateCheckInterval()
     {
         if (CmbUpdateCheck.SelectedItem is ComboBoxItem item && item.Tag is string tag && int.TryParse(tag, out var v))
-            return Math.Clamp(v, 0, 2);
-        return (int)UpdateCheckIntervalKind.Weekly;
+            return (int)UpdateCheckIntervalExtensions.ClampInterval(v);
+        return (int)UpdateCheckIntervalKind.OnStartup;
+    }
+
+    private void Close_OnClick(object sender, RoutedEventArgs e) => Close();
+
+    private void TitleBar_OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount > 1) return;
+        try { DragMove(); } catch { /* drag race */ }
     }
 
     private void ShowPage(string tag)
@@ -254,12 +263,23 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private void OpenDiagLog_OnClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(AppSettings.SettingsDirectory);
+            Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + PerfLog.FilePath + "\"") { UseShellExecute = true });
+        }
+        catch { }
+    }
+
     private void ReportBug_OnClick(object sender, RoutedEventArgs e) => OpenUrl(UpdateCheckService.IssuesUrl);
 
     private void SaveSettings()
     {
         _settings.AutostartOn = ChkAutostart.IsChecked == true;
         _settings.SilentMode = ChkSilent.IsChecked == true;
+        _settings.DiagnosticLog = ChkDiagLog.IsChecked == true;
         _settings.UpdateCheckInterval = ReadUpdateCheckInterval();
         _settings.PlaySound = ChkPlaySound.IsChecked == true;
         _settings.AlwaysShowEditor = ChkAlwaysEditor.IsChecked == true;

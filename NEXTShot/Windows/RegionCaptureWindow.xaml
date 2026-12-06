@@ -35,7 +35,7 @@
                 <MenuItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="14" Height="14" Fill="#E74C3C" VerticalAlignment="Center"/>
-                        <TextBlock Text="Красный" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource Skr.CaptureTextBrush}"/>
+                        <TextBlock Text="Красный" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource FlyoutText}"/>
                     </StackPanel>
                 </MenuItem.Header>
             </MenuItem>
@@ -43,7 +43,7 @@
                 <MenuItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="14" Height="14" Fill="#2EA3FF" VerticalAlignment="Center"/>
-                        <TextBlock Text="Синий" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource Skr.CaptureTextBrush}"/>
+                        <TextBlock Text="Синий" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource FlyoutText}"/>
                     </StackPanel>
                 </MenuItem.Header>
             </MenuItem>
@@ -51,7 +51,7 @@
                 <MenuItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="14" Height="14" Fill="#2ECC71" VerticalAlignment="Center"/>
-                        <TextBlock Text="Зелёный" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource Skr.CaptureTextBrush}"/>
+                        <TextBlock Text="Зелёный" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource FlyoutText}"/>
                     </StackPanel>
                 </MenuItem.Header>
             </MenuItem>
@@ -59,7 +59,7 @@
                 <MenuItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="14" Height="14" Fill="#F39C12" VerticalAlignment="Center"/>
-                        <TextBlock Text="Жёлтый" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource Skr.CaptureTextBrush}"/>
+                        <TextBlock Text="Жёлтый" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource FlyoutText}"/>
                     </StackPanel>
                 </MenuItem.Header>
             </MenuItem>
@@ -67,7 +67,7 @@
                 <MenuItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="14" Height="14" Fill="White" Stroke="#CCCCCC" StrokeThickness="1" VerticalAlignment="Center"/>
-                        <TextBlock Text="Белый" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource Skr.CaptureTextBrush}"/>
+                        <TextBlock Text="Белый" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource FlyoutText}"/>
                     </StackPanel>
                 </MenuItem.Header>
             </MenuItem>
@@ -75,7 +75,7 @@
                 <MenuItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="14" Height="14" Fill="Black" VerticalAlignment="Center"/>
-                        <TextBlock Text="Чёрный" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource Skr.CaptureTextBrush}"/>
+                        <TextBlock Text="Чёрный" Margin="8,0,24,0" VerticalAlignment="Center" Foreground="{StaticResource FlyoutText}"/>
                     </StackPanel>
                 </MenuItem.Header>
             </MenuItem>

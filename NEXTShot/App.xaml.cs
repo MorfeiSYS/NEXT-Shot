@@ -18,6 +18,7 @@ public partial class App : Application
     private VideoRecorderService _video = null!;
     private MouseClickHighlightService _mouseClicks = null!;
     private TaskbarIcon? _tray;
+    private TrayFlyoutWindow? _flyout;
     private VideoControlPanelWindow? _videoPanel;
     private SingleInstanceService? _singleInstance;
     private RegionCapturePrimingHook? _regionPriming;
@@ -49,11 +50,19 @@ public partial class App : Application
         };
         _settings = AppSettings.Load();
         AutostartService.CleanupDuplicates();
+        PerfLog.Apply(_settings.DiagnosticLog, Dispatcher);
         _hotkeys = new HotkeyService();
         _video = new VideoRecorderService();
         _mouseClicks = new MouseClickHighlightService();
         _regionPriming = new RegionCapturePrimingHook();
         _tray = (TaskbarIcon)FindResource("TrayIcon");
+        _flyout = new TrayFlyoutWindow();
+        _flyout.RegionRequested += RequestRegionCapture;
+        _flyout.WindowRequested += RequestWindowCapture;
+        _flyout.FullRequested += RequestFullCapture;
+        _flyout.VideoRequested += RequestVideoToggle;
+        _flyout.SettingsRequested += () => Settings_OnClick(this, new RoutedEventArgs());
+        _flyout.ExitRequested += Shutdown;
         _hotkeys.RegionCaptureRequested += () => Dispatcher.BeginInvoke(RequestRegionCapture);
         _hotkeys.WindowCaptureRequested += () => Dispatcher.BeginInvoke(RequestWindowCapture);
         _hotkeys.FullScreenCaptureRequested += () => Dispatcher.BeginInvoke(RequestFullCapture);
@@ -81,15 +90,13 @@ public partial class App : Application
         _dualMouseHook?.Dispose();
         _mouseClicks.Dispose();
         _video.Dispose();
+        _flyout?.Close();
         _tray?.Dispose();
         _singleInstance?.Dispose();
         base.OnExit(e);
     }
 
-    private void CaptureRegion_OnClick(object sender, RoutedEventArgs e) => Dispatcher.BeginInvoke(RequestRegionCapture);
-    private void CaptureWindow_OnClick(object sender, RoutedEventArgs e) => Dispatcher.BeginInvoke(RequestWindowCapture);
-    private void CaptureFull_OnClick(object sender, RoutedEventArgs e) => Dispatcher.BeginInvoke(RequestFullCapture);
-    private void ToggleVideo_OnClick(object sender, RoutedEventArgs e) => Dispatcher.BeginInvoke(RequestVideoToggle);
+    private void Tray_OnMouseUp(object sender, RoutedEventArgs e) => _flyout?.Toggle();
     private void Settings_OnClick(object sender, RoutedEventArgs e)
     {
         try
@@ -102,10 +109,10 @@ public partial class App : Application
             MessageBox.Show($"Не удалось открыть настройки:\n{ex.Message}\n{ex.InnerException?.Message}", SkrinshoterStrings.AppName);
         }
     }
-    private void Exit_OnClick(object sender, RoutedEventArgs e) => Shutdown();
 
     private void ReloadHotkeys()
     {
+        PerfLog.Apply(_settings.DiagnosticLog, Dispatcher);
         _hotkeys.RegisterFromSettings(_settings);
         ConfigureGlobalHotkeyHook();
         ConfigureDualMouseHook();
@@ -468,10 +475,5 @@ public partial class App : Application
         p.Close();
     }
 
-    private void UpdateVideoMenuItem()
-    {
-        if (_tray?.ContextMenu is not ContextMenu menu) return;
-        if (menu.Items.Count > 4 && menu.Items[4] is MenuItem mi)
-            mi.Header = _video.IsSessionActive ? "Остановить запись" : "Запись видео";
-    }
+    private void UpdateVideoMenuItem() => _flyout?.SetVideoActive(_video.IsSessionActive);
 }
