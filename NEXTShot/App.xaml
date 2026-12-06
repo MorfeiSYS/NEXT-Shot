@@ -8,20 +8,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/SkrinshoterTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <tb:TaskbarIcon x:Key="TrayIcon" ToolTipText="NEXT-Shot" IconSource="/Resources/app.ico">
-                <tb:TaskbarIcon.ContextMenu>
-                    <ContextMenu Style="{StaticResource Skr.ContextMenu}">
-                        <MenuItem Header="Скриншот области" Click="CaptureRegion_OnClick"/>
-                        <MenuItem Header="Скриншот активного окна" Click="CaptureWindow_OnClick"/>
-                        <MenuItem Header="Скриншот всего экрана" Click="CaptureFull_OnClick"/>
-                        <Separator/>
-                        <MenuItem x:Name="MenuVideo" Header="Запись видео" Click="ToggleVideo_OnClick"/>
-                        <Separator/>
-                        <MenuItem Header="Настройки…" Click="Settings_OnClick"/>
-                        <MenuItem Header="Выход" Click="Exit_OnClick"/>
-                    </ContextMenu>
-                </tb:TaskbarIcon.ContextMenu>
-            </tb:TaskbarIcon>
+            <tb:TaskbarIcon x:Key="TrayIcon" ToolTipText="NEXT-Shot" IconSource="/Resources/app.ico"
+                            TrayLeftMouseUp="Tray_OnMouseUp" TrayRightMouseUp="Tray_OnMouseUp"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

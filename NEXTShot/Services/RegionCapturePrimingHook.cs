@@ -84,6 +84,7 @@ public sealed class RegionCapturePrimingHook : IDisposable
 
     private IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
     {
+        var t0 = PerfLog.Start();
         if (nCode >= 0 && (wParam == (IntPtr)NativeMethods.WmKeyDown || wParam == (IntPtr)NativeMethods.WmSysKeyDown))
         {
             var data = Marshal.PtrToStructure<NativeMethods.KbdLlHookStruct>(lParam);
@@ -92,18 +93,40 @@ public sealed class RegionCapturePrimingHook : IDisposable
                 if (data.VkCode != binding.Vk || !KeyboardModifiersMatch(binding.Modifiers, data.Flags))
                     continue;
 
-                if (binding.PrimeDesktop)
-                    PrimeCaptureFrame();
-                binding.Handler?.Invoke();
+                // Хук должен вернуться мгновенно: тяжёлый захват экрана внутри него
+                // блокирует ввод во всей системе (особенно под программами удалённого доступа).
+                var prime = binding.PrimeDesktop;
+                var handler = binding.Handler;
+                var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                if (dispatcher is null)
+                {
+                    handler?.Invoke();
+                    break;
+                }
+
+                dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, () =>
+                {
+                    if (prime)
+                        PrimeCaptureFrame();
+                    handler?.Invoke();
+                });
                 break;
             }
         }
 
+        PerfLog.End("keyboard hook callback", t0);
         return NativeMethods.CallNextHookEx(_hook, nCode, wParam, lParam);
     }
 
+    private long _lastPrimeTick;
+
     private void PrimeCaptureFrame()
     {
+        // автоповтор клавиши и дубли WM_HOTKEY не должны снимать экран повторно
+        var now = Environment.TickCount64;
+        if (now - _lastPrimeTick < 400) return;
+        _lastPrimeTick = now;
+        var t0 = PerfLog.Start();
         try
         {
             var includeCursor = _captureCursor?.Invoke() ?? true;
@@ -118,6 +141,10 @@ public sealed class RegionCapturePrimingHook : IDisposable
         catch
         {
             // WM_HOTKEY / меню — повторный захват в CaptureRegion.
+        }
+        finally
+        {
+            PerfLog.End("prime: снимок виртуального экрана", t0);
         }
     }
 

@@ -29,9 +29,9 @@ public partial class ScreenshotActionWindow : Window
         Close();
     }
 
-    private void Copy_OnClick(object sender, RoutedEventArgs e)
+    private async void Copy_OnClick(object sender, RoutedEventArgs e)
     {
-        if (!ClipboardHelper.TrySetImage(ScreenCaptureService.ToBitmapSource(_bitmap)))
+        if (!await ClipboardHelper.TrySetImageAsync(ScreenCaptureService.ToBitmapSource(_bitmap)))
         {
             MessageBox.Show(ClipboardHelper.ClipboardBusyMessage, NEXTShot.Resources.SkrinshoterStrings.AppName);
             return;
@@ -40,10 +40,10 @@ public partial class ScreenshotActionWindow : Window
         Close();
     }
 
-    private void Cloud_OnClick(object sender, RoutedEventArgs e)
+    private async void Cloud_OnClick(object sender, RoutedEventArgs e)
     {
         ScreenCaptureService.SaveBitmap(_bitmap, _path, _settings.JpegQuality, _settings.ScreenshotFileType == 1);
-        if (!ClipboardHelper.TrySetText(_path))
+        if (!await ClipboardHelper.TrySetTextAsync(_path))
         {
             MessageBox.Show(ClipboardHelper.ClipboardBusyMessage, NEXTShot.Resources.SkrinshoterStrings.AppName);
             return;

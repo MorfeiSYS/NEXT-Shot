@@ -4,7 +4,8 @@ public enum UpdateCheckIntervalKind
 {
     None = 0,
     Weekly = 1,
-    Monthly = 2
+    Monthly = 2,
+    OnStartup = 3
 }
 
 public static class UpdateCheckIntervalExtensions
@@ -19,5 +20,5 @@ public static class UpdateCheckIntervalExtensions
     public static UpdateCheckIntervalKind ClampInterval(int value) =>
         Enum.IsDefined(typeof(UpdateCheckIntervalKind), value)
             ? (UpdateCheckIntervalKind)value
-            : UpdateCheckIntervalKind.Weekly;
+            : UpdateCheckIntervalKind.OnStartup;
 }

@@ -1,16 +1,22 @@
 <Window x:Class="NEXTShot.Windows.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Height="520" Width="780" WindowStartupLocation="CenterScreen"
+        Height="544" Width="804" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         Closing="Window_OnClosing">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Themes/SettingsShellTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="CheckBox" BasedOn="{StaticResource FlyoutCheckBox}"/>
+            <Style TargetType="TextBox" BasedOn="{StaticResource FlyoutTextBox}"/>
+            <Style TargetType="ComboBox" BasedOn="{StaticResource FlyoutComboBox}"/>
+            <Style TargetType="ScrollBar" BasedOn="{StaticResource FlyoutScrollBar}"/>
         </ResourceDictionary>
     </Window.Resources>
-    <Grid>
+    <Border Style="{StaticResource FlyoutCard}" Margin="12" TextElement.Foreground="{StaticResource FlyoutText}">
+    <Grid Margin="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -21,12 +27,18 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="0" Grid.ColumnSpan="3" Padding="16,12" BorderBrush="{StaticResource Set.Shell.BorderBrush}" BorderThickness="0,0,0,1"
-                Background="{StaticResource Set.Shell.BgBrush}">
-            <TextBlock x:Name="TxtHeaderAppName" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
-        </Border>
+        <Grid Grid.Row="0" Grid.ColumnSpan="3" Margin="8,4,8,10" Background="Transparent"
+              MouseLeftButtonDown="TitleBar_OnMouseLeftButtonDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="TxtHeaderAppName" Style="{StaticResource FlyoutWindowTitle}" FontSize="18"/>
+            <Button Grid.Column="1" Style="{StaticResource FlyoutCloseButton}" Click="Close_OnClick" ToolTip="Закрыть"/>
+        </Grid>
+        <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{StaticResource FlyoutSeparator}" Margin="8,0" VerticalAlignment="Bottom"/>
 
-        <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource Set.Shell.SidebarBgBrush}">
+        <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource Set.Shell.SidebarBgBrush}" CornerRadius="10" Margin="0,8,0,0">
             <ListBox x:Name="NavList" Style="{StaticResource Set.NavList}" ItemContainerStyle="{StaticResource Set.NavItem}"
                      SelectionChanged="NavList_OnSelectionChanged">
                 <ListBoxItem Tag="general">
@@ -75,6 +87,7 @@
                     <TextBlock Text="Проверка обновлений" VerticalAlignment="Center" Width="200"/>
                     <ComboBox x:Name="CmbUpdateCheck" Width="220" VerticalAlignment="Center">
                         <ComboBoxItem Content="Не проверять" Tag="0"/>
+                        <ComboBoxItem Content="При запуске" Tag="3"/>
                         <ComboBoxItem Content="Раз в неделю" Tag="1"/>
                         <ComboBoxItem Content="Раз в месяц" Tag="2"/>
                     </ComboBox>
@@ -222,9 +235,16 @@
                     <StackPanel Orientation="Horizontal" Margin="0,8">
                         <Button x:Name="BtnCheckUpdates" Style="{StaticResource Set.SecondaryButton}" Content="Проверить сейчас" Click="CheckUpdates_OnClick"/>
                     </StackPanel>
+                    <TextBlock Style="{StaticResource Set.SectionHeader}" Text="Диагностика" Margin="0,16,0,4"/>
+                    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{StaticResource Set.Shell.SubtextBrush}"
+                               Text="Журнал замеров времени (захват экрана, буфер обмена, зависания интерфейса) для поиска фризов. Включайте только на время проверки."/>
+                    <CheckBox x:Name="ChkDiagLog" Content="Записывать журнал диагностики" Margin="0,6"/>
+                    <Button HorizontalAlignment="Left" Margin="0,6" Style="{StaticResource Set.SecondaryButton}"
+                            Content="Показать файл журнала" Click="OpenDiagLog_OnClick"/>
                 </StackPanel>
             </DockPanel>
             </Grid>
         </ScrollViewer>
     </Grid>
+    </Border>
 </Window>

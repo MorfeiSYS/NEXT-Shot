@@ -53,7 +53,9 @@ public static class ScreenCaptureService
 
         var bmp = new Bitmap(rect.Width, rect.Height, PixelFormat.Format32bppArgb);
         using var g = Graphics.FromImage(bmp);
+        var t0 = PerfLog.Start();
         g.CopyFromScreen(rect.Left, rect.Top, 0, 0, new DSize(rect.Width, rect.Height), CopyPixelOperation.SourceCopy);
+        PerfLog.End($"CopyFromScreen {rect.Width}x{rect.Height}", t0);
         if (includeCursor)
         {
             try { DrawCursor(g, rect.Left, rect.Top); }
@@ -115,10 +117,12 @@ public static class ScreenCaptureService
     {
         if (!Helpers.ScreenshotSavePrompt.TryResolveScreenshotSavePath(settings, out var path) || path is null)
             return null;
+        var t0 = PerfLog.Start();
         SaveBitmap(bitmap, path, settings.JpegQuality, settings.ScreenshotFileType == 1);
+        PerfLog.End("сохранение скриншота", t0);
         if (settings.PlaySound)
         {
-            try { SystemSounds.Asterisk.Play(); }
+            try { Task.Run(() => SystemSounds.Asterisk.Play()); }
             catch { }
         }
         return path;
