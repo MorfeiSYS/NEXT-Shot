@@ -49,7 +49,7 @@ public partial class App : Application
             args.Handled = true;
         };
         _settings = AppSettings.Load();
-        AutostartService.CleanupDuplicates();
+        AutostartService.SyncFromSettings(_settings.AutostartOn);
         PerfLog.Apply(_settings.DiagnosticLog, Dispatcher);
         _hotkeys = new HotkeyService();
         _video = new VideoRecorderService();
