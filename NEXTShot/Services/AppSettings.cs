@@ -69,9 +69,6 @@ public sealed class AppSettings
             MigrateLegacyUpdateCheck(d, json);
         else
             d.UpdateCheckInterval = (int)UpdateCheckIntervalExtensions.ClampInterval(d.UpdateCheckInterval);
-        if (firstRun)
-            AutostartService.Apply(d.AutostartOn);
-
         if (string.IsNullOrWhiteSpace(d.VideoSavePath))
             d.VideoSavePath = d.ScreenshotsPath;
         if (firstRun)
